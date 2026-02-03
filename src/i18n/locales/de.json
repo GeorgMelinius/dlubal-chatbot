@@ -1,0 +1,45 @@
+{
+  "common": {
+    "send": "Senden",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "close": "Schließen",
+    "loading": "Lädt..."
+  },
+  "chat": {
+    "newChat": "Neuer Chat",
+    "placeholder": "Nachricht eingeben...",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "assistant": "Assistent",
+    "you": "Sie",
+    "welcome": "Willkommen beim Dlubal Chatbot! Wie kann ich Ihnen helfen?",
+    "deleteConversation": "Konversation löschen?",
+    "noConversations": "Keine Konversationen vorhanden"
+  },
+  "sidebar": {
+    "conversations": "Konversationen",
+    "search": "Konversationen suchen..."
+  },
+  "rightPanel": {
+    "prompts": "Vordefinierte Prompts",
+    "sources": "Quellenangaben",
+    "noSources": "Quellen werden hier angezeigt..."
+  },
+  "settings": {
+    "theme": "Design",
+    "language": "Sprache",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "prompts": {
+    "steelCalculation": "Wie berechne ich eine Stahlkonstruktion?",
+    "rfem6News": "Was ist neu in RFEM 6?",
+    "installation": "Hilfe bei der Installation",
+    "loadCombinations": "Wie erstelle ich Lastkombinationen?",
+    "export": "Wie exportiere ich Ergebnisse?"
+  }
+}
