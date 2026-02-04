@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { Pencil, Download, ArrowRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, Star, Pencil, FolderPlus, Trash2, Copy, RefreshCw, X } from 'lucide-react'
 import { MessageItem } from './MessageItem'
 import { ChatInput } from './ChatInput'
 import { TypingIndicator } from './TypingIndicator'
@@ -11,25 +11,103 @@ interface ChatPanelProps {
 
 export function ChatPanel({ onSendMessage }: ChatPanelProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const { conversations, activeConversationId, isLoading } = useChatStore()
+  const { conversations, activeConversationId, isLoading, deleteConversation } = useChatStore()
 
   const activeConversation = conversations.find((c) => c.id === activeConversationId)
   const messages = activeConversation?.messages || []
-  const modelName = activeConversation?.title || 'New Chat'
+  const chatName = activeConversation?.title || 'New Chat'
 
   // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
+  const handleDelete = () => {
+    if (activeConversationId) {
+      deleteConversation(activeConversationId)
+    }
+    setDropdownOpen(false)
+  }
+
   return (
-    <section className="flex-1 flex flex-col" style={{ backgroundColor: 'var(--color-background)' }}>
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto">
+    <section className="flex-1 flex flex-col h-full relative" style={{ backgroundColor: 'var(--color-background)' }}>
+      {/* Top Bar with Chat Name Dropdown - Left aligned, no border */}
+      <div
+        className="flex items-center justify-between px-4 py-2 flex-shrink-0"
+        style={{ backgroundColor: 'var(--color-background)' }}
+      >
+        {/* Chat Name Dropdown - Left aligned */}
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setDropdownOpen(!dropdownOpen)}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[var(--color-surface-alt)] transition-colors"
+          >
+            <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
+              {chatName}
+            </span>
+            <ChevronDown
+              size={16}
+              style={{ color: 'var(--color-text-light)' }}
+              className={`transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+
+          {/* Dropdown Menu */}
+          {dropdownOpen && (
+            <div
+              className="absolute top-full left-0 mt-1 w-48 rounded-lg shadow-lg border py-1 z-50"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+              }}
+            >
+              <DropdownItem icon={<Star size={16} />} label="Star" onClick={() => setDropdownOpen(false)} />
+              <DropdownItem icon={<Pencil size={16} />} label="Rename" onClick={() => setDropdownOpen(false)} />
+              <DropdownItem icon={<FolderPlus size={16} />} label="Add to project" onClick={() => setDropdownOpen(false)} />
+              <div className="my-1 border-t" style={{ borderColor: 'var(--color-border)' }} />
+              <DropdownItem
+                icon={<Trash2 size={16} />}
+                label="Delete"
+                onClick={handleDelete}
+                danger
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Right side icons */}
+        <div className="flex items-center gap-1">
+          <button className="p-1.5 rounded hover:bg-[var(--color-surface-alt)] transition-colors">
+            <Copy size={16} style={{ color: 'var(--color-text-light)' }} />
+          </button>
+          <button className="p-1.5 rounded hover:bg-[var(--color-surface-alt)] transition-colors">
+            <RefreshCw size={16} style={{ color: 'var(--color-text-light)' }} />
+          </button>
+          <button className="p-1.5 rounded hover:bg-[var(--color-surface-alt)] transition-colors">
+            <X size={16} style={{ color: 'var(--color-text-light)' }} />
+          </button>
+        </div>
+      </div>
+
+      {/* Messages Area - Full Height with padding for floating input */}
+      <div className="flex-1 overflow-y-auto pb-48">
         <div className="max-w-2xl mx-auto py-8 px-4">
           {messages.length === 0 ? (
-            <WelcomeMessage modelName={modelName} />
+            <WelcomeMessage />
           ) : (
             <div className="space-y-4">
               {messages.map((message) => (
@@ -44,55 +122,15 @@ export function ChatPanel({ onSendMessage }: ChatPanelProps) {
         </div>
       </div>
 
-      {/* Input Area */}
-      <div
-        className="border-t"
-        style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
-      >
-        <div className="max-w-2xl mx-auto p-4">
-          {/* Model Selector */}
-          <div className="flex items-center gap-2 mb-3">
-            <div
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm"
-              style={{ backgroundColor: 'var(--color-surface-alt)', color: 'var(--color-text-secondary)' }}
-            >
-              <MessageItem.Avatar size="xs" />
-              <span>Model edit:</span>
-              <span style={{ color: 'var(--color-text-primary)' }} className="font-medium">
-                {modelName}
-              </span>
-              <button className="ml-1">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
-                  <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" strokeWidth="1.5" fill="none"/>
-                </svg>
-              </button>
-            </div>
-
-            <div className="flex-1" />
-
-            {/* Action Buttons */}
-            <button
-              className="p-2 rounded-lg transition-colors"
-              style={{ backgroundColor: 'var(--color-surface-alt)', color: 'var(--color-text-secondary)' }}
-            >
-              <Pencil size={16} />
-            </button>
-            <button
-              className="p-2 rounded-lg transition-colors"
-              style={{ backgroundColor: 'var(--color-surface-alt)', color: 'var(--color-text-secondary)' }}
-            >
-              <Download size={16} />
-            </button>
-            <button
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-              style={{ backgroundColor: 'var(--color-accent)', color: 'white' }}
-            >
-              Build
-              <ArrowRight size={14} />
-            </button>
-          </div>
-
-          {/* Chat Input */}
+      {/* Floating Input Area */}
+      <div className="absolute bottom-0 left-0 right-0 p-4">
+        <div
+          className="max-w-2xl mx-auto rounded-2xl shadow-lg border"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
           <ChatInput onSend={onSendMessage} disabled={isLoading} />
         </div>
       </div>
@@ -100,11 +138,29 @@ export function ChatPanel({ onSendMessage }: ChatPanelProps) {
   )
 }
 
-interface WelcomeMessageProps {
-  modelName: string
+interface DropdownItemProps {
+  icon: React.ReactNode
+  label: string
+  onClick: () => void
+  danger?: boolean
 }
 
-function WelcomeMessage({ modelName }: WelcomeMessageProps) {
+function DropdownItem({ icon, label, onClick, danger }: DropdownItemProps) {
+  return (
+    <button
+      onClick={onClick}
+      className="w-full flex items-center gap-3 px-3 py-2 text-sm hover:bg-[var(--color-surface-alt)] transition-colors"
+      style={{ color: danger ? 'var(--color-error, #dc2626)' : 'var(--color-text-primary)' }}
+    >
+      <span style={{ color: danger ? 'var(--color-error, #dc2626)' : 'var(--color-text-light)' }}>
+        {icon}
+      </span>
+      {label}
+    </button>
+  )
+}
+
+function WelcomeMessage() {
   return (
     <div className="text-center py-16">
       {/* Avatar */}
@@ -114,8 +170,8 @@ function WelcomeMessage({ modelName }: WelcomeMessageProps) {
           style={{ backgroundColor: 'var(--color-surface-alt)' }}
         >
           <img
-            src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200&h=200&fit=crop&crop=face"
-            alt="AI Assistant"
+            src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop&crop=face"
+            alt="Mia"
             className="w-full h-full object-cover"
           />
         </div>
@@ -123,24 +179,17 @@ function WelcomeMessage({ modelName }: WelcomeMessageProps) {
 
       {/* Welcome Text */}
       <h2
-        className="text-lg mb-1"
+        className="text-2xl font-semibold mb-2"
         style={{ color: 'var(--color-text-primary)' }}
       >
-        Let's start working together on
+        Hi, I'm Mia
       </h2>
-      <h2
-        className="text-lg font-semibold flex items-center justify-center gap-2"
-        style={{ color: 'var(--color-text-primary)' }}
+      <p
+        className="text-base"
+        style={{ color: 'var(--color-text-secondary)' }}
       >
-        your
-        <span
-          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded"
-          style={{ backgroundColor: 'var(--color-accent)', color: 'white' }}
-        >
-          <MessageItem.Avatar size="xs" />
-          {modelName}
-        </span>
-      </h2>
+        Your Dlubal Software AI Assistant. How can I help you today?
+      </p>
     </div>
   )
 }

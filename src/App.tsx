@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Header } from '@/components/layout/Header'
 import { RightPanel } from '@/components/layout/RightPanel'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { ChatPanel } from '@/components/chat/ChatPanel'
+import { ResizablePanel } from '@/components/ui/ResizablePanel'
 import { useChatStore } from '@/store/chatStore'
 import { useUIStore } from '@/store/uiStore'
 import { useTheme } from '@/hooks/useTheme'
@@ -21,7 +21,7 @@ const defaultPrompts: PredefinedPrompt[] = [
 function App() {
   const { i18n } = useTranslation()
   const { isDark } = useTheme()
-  const { language } = useUIStore()
+  const { language, rightPanelOpen } = useUIStore()
   const {
     conversations,
     activeConversationId,
@@ -105,23 +105,31 @@ function App() {
   return (
     <div className={isDark ? 'dark' : ''}>
       <div
-        className="min-h-screen flex flex-col transition-colors"
+        className="h-screen flex transition-colors overflow-hidden"
         style={{
           backgroundColor: 'var(--color-background)',
           color: 'var(--color-text-primary)',
         }}
       >
-        <Header />
-
-        <main className="flex-1 flex overflow-hidden">
-          <Sidebar />
+          <ResizablePanel defaultWidth={240} minWidth={200} maxWidth={350} side="left">
+            <Sidebar />
+          </ResizablePanel>
           <ChatPanel onSendMessage={handleSendMessage} />
-          <RightPanel
-            prompts={defaultPrompts}
-            sources={sources}
-            onPromptClick={handlePromptClick}
-          />
-        </main>
+          {rightPanelOpen ? (
+            <ResizablePanel defaultWidth={560} minWidth={350} maxWidth={700} side="right">
+              <RightPanel
+                prompts={defaultPrompts}
+                sources={sources}
+                onPromptClick={handlePromptClick}
+              />
+            </ResizablePanel>
+          ) : (
+            <RightPanel
+              prompts={defaultPrompts}
+              sources={sources}
+              onPromptClick={handlePromptClick}
+            />
+          )}
       </div>
     </div>
   )

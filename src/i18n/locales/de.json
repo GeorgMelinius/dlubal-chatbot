@@ -21,7 +21,12 @@
   },
   "sidebar": {
     "conversations": "Konversationen",
-    "search": "Konversationen suchen..."
+    "search": "Konversationen suchen...",
+    "newChat": "Neuer Chat",
+    "chats": "Chats",
+    "projects": "Projekte",
+    "artifacts": "Artefakte",
+    "recents": "Neueste"
   },
   "rightPanel": {
     "prompts": "Vordefinierte Prompts",
