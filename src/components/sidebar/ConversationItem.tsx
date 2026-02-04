@@ -1,7 +1,6 @@
 import { MessageSquare, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import type { Conversation } from '@/types'
-import { formatDate } from '@/utils/helpers'
 
 interface ConversationItemProps {
   conversation: Conversation
@@ -15,23 +14,22 @@ export function ConversationItem({ conversation, isActive, onClick, onDelete }: 
 
   return (
     <div
-      className={`group relative flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${isActive ? 'font-medium' : ''}`}
+      className={`group relative flex items-center gap-2 px-3 py-1.5 mx-1 rounded cursor-pointer transition-colors ${isActive ? 'font-medium' : ''}`}
       style={{
-        backgroundColor: isActive ? 'color-mix(in srgb, var(--color-primary) 15%, transparent)' : 'transparent',
+        backgroundColor: isActive ? 'var(--color-surface-alt)' : 'transparent',
         color: isActive ? 'var(--color-primary)' : 'var(--color-text-primary)',
       }}
       onClick={onClick}
       onMouseEnter={() => setShowMenu(true)}
       onMouseLeave={() => setShowMenu(false)}
     >
-      <MessageSquare size={18} style={{ color: isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)' }} />
+      <MessageSquare
+        size={14}
+        style={{ color: isActive ? 'var(--color-accent)' : 'var(--color-text-light)' }}
+        className="flex-shrink-0"
+      />
 
-      <div className="flex-1 min-w-0">
-        <p className="truncate text-sm">{conversation.title}</p>
-        <p className="text-xs truncate" style={{ color: 'var(--color-text-secondary)' }}>
-          {formatDate(conversation.updatedAt)}
-        </p>
-      </div>
+      <span className="truncate text-xs flex-1">{conversation.title}</span>
 
       {showMenu && (
         <button
@@ -39,11 +37,11 @@ export function ConversationItem({ conversation, isActive, onClick, onDelete }: 
             e.stopPropagation()
             onDelete()
           }}
-          className="p-1 rounded hover:opacity-80 transition-colors"
-          style={{ color: 'var(--color-text-secondary)' }}
+          className="p-0.5 rounded hover:bg-[var(--color-border)] transition-colors flex-shrink-0"
+          style={{ color: 'var(--color-text-light)' }}
           title="Löschen"
         >
-          <Trash2 size={16} />
+          <Trash2 size={12} />
         </button>
       )}
     </div>

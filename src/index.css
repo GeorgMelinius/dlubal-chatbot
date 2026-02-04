@@ -3,30 +3,40 @@
 @tailwind utilities;
 
 :root {
-  /* Light Mode - Dlubal Corporate */
-  --color-primary: #0066B3;
-  --color-primary-dark: #004C8C;
-  --color-primary-light: #3399CC;
+  /* Dlubal CALC Design Colors */
+  --color-primary: #1E3A5F;
+  --color-primary-dark: #152942;
+  --color-primary-light: #2A4A73;
+  --color-accent: #F5A623;
+  --color-accent-hover: #E09000;
   --color-background: #FFFFFF;
-  --color-surface: #F5F7FA;
-  --color-text-primary: #1A1A1A;
-  --color-text-secondary: #666666;
-  --color-border: #E0E0E0;
+  --color-surface: #F8F9FB;
+  --color-surface-alt: #EEF1F5;
+  --color-text-primary: #1E3A5F;
+  --color-text-secondary: #6B7C93;
+  --color-text-light: #9AA5B5;
+  --color-border: #E1E5EB;
+  --color-border-light: #F0F2F5;
   --color-success: #28A745;
   --color-error: #DC3545;
-  --color-warning: #FFC107;
+  --color-warning: #F5A623;
+  --color-tab-active: #FFFFFF;
+  --color-tab-inactive: rgba(255, 255, 255, 0.7);
 }
 
 .dark {
-  /* Dark Mode */
-  --color-primary: #3399CC;
-  --color-primary-dark: #0066B3;
-  --color-primary-light: #66B3E0;
-  --color-background: #1A1A2E;
-  --color-surface: #252542;
+  --color-primary: #1E3A5F;
+  --color-primary-dark: #152942;
+  --color-primary-light: #2A4A73;
+  --color-accent: #F5A623;
+  --color-background: #0D1B2A;
+  --color-surface: #1B2838;
+  --color-surface-alt: #243447;
   --color-text-primary: #FFFFFF;
-  --color-text-secondary: #B0B0B0;
-  --color-border: #3A3A5A;
+  --color-text-secondary: #9AA5B5;
+  --color-text-light: #6B7C93;
+  --color-border: #2A3F55;
+  --color-border-light: #1E3347;
 }
 
 /* Base styles */
@@ -40,21 +50,40 @@ body {
 
 /* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-surface);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
   background: var(--color-border);
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-secondary);
+}
+
+/* Tab styles */
+.tab-button {
+  position: relative;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.tab-button.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--color-accent);
 }
 
 /* Animation for typing indicator */
@@ -65,4 +94,9 @@ body {
   30% {
     transform: translateY(-4px);
   }
+}
+
+/* Avatar circle */
+.avatar-ring {
+  border: 3px solid var(--color-accent);
 }
