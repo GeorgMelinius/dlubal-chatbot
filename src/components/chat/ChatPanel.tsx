@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Star, Pencil, FolderPlus, Trash2, Copy, RefreshCw, X } from 'lucide-react'
+import { ChevronDown, X, Paperclip, ArrowDown } from 'lucide-react'
 import { MessageItem } from './MessageItem'
-import { ChatInput } from './ChatInput'
 import { TypingIndicator } from './TypingIndicator'
 import { useChatStore } from '@/store/chatStore'
 
@@ -11,190 +10,188 @@ interface ChatPanelProps {
 
 export function ChatPanel({ onSendMessage }: ChatPanelProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const [message, setMessage] = useState('')
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const { conversations, activeConversationId, isLoading, deleteConversation } = useChatStore()
+  const { conversations, activeConversationId, isLoading } = useChatStore()
 
   const activeConversation = conversations.find((c) => c.id === activeConversationId)
   const messages = activeConversation?.messages || []
-  const chatName = activeConversation?.title || 'New Chat'
+  const chatName = activeConversation?.title || 'Chat Timber beam lorem ipsum...'
 
   // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setDropdownOpen(false)
-      }
+  const handleSend = () => {
+    if (message.trim() && !isLoading) {
+      onSendMessage(message.trim())
+      setMessage('')
     }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+  }
 
-  const handleDelete = () => {
-    if (activeConversationId) {
-      deleteConversation(activeConversationId)
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      handleSend()
     }
-    setDropdownOpen(false)
   }
 
   return (
     <section className="flex-1 flex flex-col h-full relative" style={{ backgroundColor: 'var(--color-background)' }}>
-      {/* Top Bar with Chat Name Dropdown - Left aligned, no border */}
+      {/* Header */}
       <div
-        className="flex items-center justify-between px-4 py-2 flex-shrink-0"
-        style={{ backgroundColor: 'var(--color-background)' }}
+        className="flex items-center justify-between px-4 py-3 border-b"
+        style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
       >
-        {/* Chat Name Dropdown - Left aligned */}
-        <div className="relative" ref={dropdownRef}>
+        <div className="relative">
           <button
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-[var(--color-surface-alt)] transition-colors"
+            className="flex items-center gap-2 text-sm font-medium hover:opacity-80 transition-opacity"
+            style={{ color: 'var(--color-text-primary)' }}
           >
-            <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
-              {chatName}
-            </span>
-            <ChevronDown
-              size={16}
-              style={{ color: 'var(--color-text-light)' }}
-              className={`transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}
-            />
-          </button>
-
-          {/* Dropdown Menu */}
-          {dropdownOpen && (
-            <div
-              className="absolute top-full left-0 mt-1 w-48 rounded-lg shadow-lg border py-1 z-50"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
-              }}
-            >
-              <DropdownItem icon={<Star size={16} />} label="Star" onClick={() => setDropdownOpen(false)} />
-              <DropdownItem icon={<Pencil size={16} />} label="Rename" onClick={() => setDropdownOpen(false)} />
-              <DropdownItem icon={<FolderPlus size={16} />} label="Add to project" onClick={() => setDropdownOpen(false)} />
-              <div className="my-1 border-t" style={{ borderColor: 'var(--color-border)' }} />
-              <DropdownItem
-                icon={<Trash2 size={16} />}
-                label="Delete"
-                onClick={handleDelete}
-                danger
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Right side icons */}
-        <div className="flex items-center gap-1">
-          <button className="p-1.5 rounded hover:bg-[var(--color-surface-alt)] transition-colors">
-            <Copy size={16} style={{ color: 'var(--color-text-light)' }} />
-          </button>
-          <button className="p-1.5 rounded hover:bg-[var(--color-surface-alt)] transition-colors">
-            <RefreshCw size={16} style={{ color: 'var(--color-text-light)' }} />
-          </button>
-          <button className="p-1.5 rounded hover:bg-[var(--color-surface-alt)] transition-colors">
-            <X size={16} style={{ color: 'var(--color-text-light)' }} />
+            {chatName}
+            <ChevronDown size={16} className={`transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
           </button>
         </div>
+
+        <button className="p-1.5 hover:bg-gray-100 rounded transition-colors">
+          <X size={18} style={{ color: 'var(--color-text-secondary)' }} />
+        </button>
       </div>
 
-      {/* Messages Area - Full Height with padding for floating input */}
-      <div className="flex-1 overflow-y-auto pb-48">
-        <div className="max-w-2xl mx-auto py-8 px-4">
-          {messages.length === 0 ? (
-            <WelcomeMessage />
-          ) : (
+      {/* 3D Viewer / Content Area */}
+      <div className="flex-1 overflow-y-auto">
+        {messages.length === 0 ? (
+          <div className="h-full flex items-center justify-center p-8">
+            {/* 3D Viewer Placeholder */}
+            <div
+              className="w-full max-w-3xl aspect-video rounded-lg border-2 border-dashed flex items-center justify-center"
+              style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-surface)' }}
+            >
+              <div className="text-center">
+                <div className="mb-4">
+                  <svg width="120" height="80" viewBox="0 0 120 80" fill="none" className="mx-auto">
+                    {/* Simplified 3D beam illustration */}
+                    <rect x="10" y="30" width="100" height="20" fill="#F5A623" stroke="#1E3A5F" strokeWidth="2"/>
+                    <polygon points="10,30 20,20 120,20 110,30" fill="#FFB84D" stroke="#1E3A5F" strokeWidth="2"/>
+                    <polygon points="110,30 120,20 120,40 110,50" fill="#E6951F" stroke="#1E3A5F" strokeWidth="2"/>
+                    {/* Support triangles */}
+                    <polygon points="15,50 25,50 20,60" fill="#4CAF50" stroke="#1E3A5F" strokeWidth="1"/>
+                    <polygon points="95,50 105,50 100,60" fill="#4CAF50" stroke="#1E3A5F" strokeWidth="1"/>
+                  </svg>
+                </div>
+                <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
+                  3D Model Viewer
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="max-w-3xl mx-auto py-6 px-4">
             <div className="space-y-4">
-              {messages.map((message) => (
-                <MessageItem key={message.id} message={message} />
+              {messages.map((msg) => (
+                <MessageItem key={msg.id} message={msg} />
               ))}
             </div>
-          )}
-
-          {isLoading && <TypingIndicator />}
-
-          <div ref={messagesEndRef} />
-        </div>
+            {isLoading && <TypingIndicator />}
+            <div ref={messagesEndRef} />
+          </div>
+        )}
       </div>
 
-      {/* Floating Input Area */}
-      <div className="absolute bottom-0 left-0 right-0 p-4">
+      {/* Zoom Control (when showing 3D) */}
+      {messages.length === 0 && (
+        <div className="absolute bottom-24 left-1/2 transform -translate-x-1/2 flex items-center gap-2">
+          <input
+            type="range"
+            min="10"
+            max="200"
+            defaultValue="100"
+            className="w-32"
+          />
+          <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>100%</span>
+        </div>
+      )}
+
+      {/* Chat Input */}
+      <div
+        className="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-full max-w-2xl px-4"
+      >
         <div
-          className="max-w-2xl mx-auto rounded-2xl shadow-lg border"
-          style={{
-            backgroundColor: 'var(--color-surface)',
-            borderColor: 'var(--color-border)',
-          }}
+          className="rounded-xl shadow-lg border overflow-hidden"
+          style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
         >
-          <ChatInput onSend={onSendMessage} disabled={isLoading} />
+          {/* Input Area */}
+          <div className="px-4 py-3">
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ready to design. What should we change first?"
+              rows={1}
+              className="w-full bg-transparent border-none focus:outline-none text-sm resize-none"
+              style={{ color: 'var(--color-text-primary)' }}
+            />
+          </div>
+
+          {/* Bottom Bar */}
+          <div
+            className="flex items-center justify-between px-3 py-2 border-t"
+            style={{ borderColor: 'var(--color-border-light)' }}
+          >
+            {/* Left Icons */}
+            <div className="flex items-center gap-1">
+              <button
+                className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
+                <Paperclip size={18} />
+              </button>
+              <button
+                className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
+                <ArrowDown size={18} />
+              </button>
+            </div>
+
+            {/* Right Buttons */}
+            <div className="flex items-center gap-2">
+              <button
+                className="px-4 py-1.5 rounded-lg text-sm font-medium border transition-colors hover:bg-gray-50"
+                style={{
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text-primary)',
+                }}
+              >
+                Calculate
+              </button>
+              <button
+                onClick={handleSend}
+                disabled={isLoading || !message.trim()}
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                style={{
+                  backgroundColor: 'var(--color-primary)',
+                  color: 'white',
+                }}
+              >
+                Enter
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M9 10l-5 5 5 5"/>
+                  <path d="M20 4v7a4 4 0 01-4 4H4"/>
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
-interface DropdownItemProps {
-  icon: React.ReactNode
-  label: string
-  onClick: () => void
-  danger?: boolean
-}
-
-function DropdownItem({ icon, label, onClick, danger }: DropdownItemProps) {
-  return (
-    <button
-      onClick={onClick}
-      className="w-full flex items-center gap-3 px-3 py-2 text-sm hover:bg-[var(--color-surface-alt)] transition-colors"
-      style={{ color: danger ? 'var(--color-error, #dc2626)' : 'var(--color-text-primary)' }}
-    >
-      <span style={{ color: danger ? 'var(--color-error, #dc2626)' : 'var(--color-text-light)' }}>
-        {icon}
-      </span>
-      {label}
-    </button>
-  )
-}
-
-function WelcomeMessage() {
-  return (
-    <div className="text-center py-16">
-      {/* Avatar */}
-      <div className="relative w-24 h-24 mx-auto mb-6">
-        <div
-          className="w-full h-full rounded-full overflow-hidden avatar-ring"
-          style={{ backgroundColor: 'var(--color-surface-alt)' }}
-        >
-          <img
-            src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop&crop=face"
-            alt="Mia"
-            className="w-full h-full object-cover"
-          />
-        </div>
-      </div>
-
-      {/* Welcome Text */}
-      <h2
-        className="text-2xl font-semibold mb-2"
-        style={{ color: 'var(--color-text-primary)' }}
-      >
-        Hi, I'm Mia
-      </h2>
-      <p
-        className="text-base"
-        style={{ color: 'var(--color-text-secondary)' }}
-      >
-        Your Dlubal Software AI Assistant. How can I help you today?
-      </p>
-    </div>
-  )
-}
-
-// Add Avatar subcomponent to MessageItem for reuse
+// Keep MessageItem.Avatar for compatibility
 MessageItem.Avatar = function Avatar({ size = 'md' }: { size?: 'xs' | 'sm' | 'md' }) {
   const sizes = { xs: 14, sm: 18, md: 24 }
   return (

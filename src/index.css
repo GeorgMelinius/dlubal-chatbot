@@ -3,36 +3,39 @@
 @tailwind utilities;
 
 :root {
-  /* Dlubal CALC Design Colors */
+  /* Dlubal CALC Design Colors - Dark Blue Theme */
   --color-primary: #1E3A5F;
   --color-primary-dark: #152942;
   --color-primary-light: #2A4A73;
-  --color-accent: #C4846C;
-  --color-accent-hover: #B07560;
-  --color-background: #FFFFFF;
-  --color-surface: #FAF8F5;
-  --color-surface-alt: #F5F0EB;
-  --color-surface-warm: #FBF9F7;
+  --color-accent: #4CAF50;
+  --color-accent-hover: #45A049;
+  --color-accent-orange: #F5A623;
+  --color-background: #F5F5F5;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F8F9FA;
+  --color-sidebar: #1E3A5F;
+  --color-sidebar-hover: #2A4A73;
+  --color-sidebar-active: #152942;
   --color-text-primary: #1E3A5F;
   --color-text-secondary: #6B7C93;
   --color-text-light: #9AA5B5;
-  --color-border: #E8E4DF;
-  --color-border-light: #F0EDE8;
-  --color-success: #28A745;
+  --color-text-white: #FFFFFF;
+  --color-border: #E1E5EB;
+  --color-border-light: #F0F2F5;
+  --color-success: #4CAF50;
   --color-error: #DC3545;
   --color-warning: #F5A623;
-  --color-tab-active: #FFFFFF;
-  --color-tab-inactive: rgba(255, 255, 255, 0.7);
 }
 
 .dark {
   --color-primary: #1E3A5F;
   --color-primary-dark: #152942;
   --color-primary-light: #2A4A73;
-  --color-accent: #F5A623;
+  --color-accent: #4CAF50;
   --color-background: #0D1B2A;
   --color-surface: #1B2838;
   --color-surface-alt: #243447;
+  --color-sidebar: #0D1B2A;
   --color-text-primary: #FFFFFF;
   --color-text-secondary: #9AA5B5;
   --color-text-light: #6B7C93;
@@ -68,23 +71,13 @@ body {
   background: var(--color-text-secondary);
 }
 
-/* Tab styles */
-.tab-button {
-  position: relative;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: all 0.2s;
+/* Sidebar scrollbar */
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
 }
 
-.tab-button.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background-color: var(--color-accent);
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* Animation for typing indicator */
@@ -97,7 +90,7 @@ body {
   }
 }
 
-/* Avatar circle */
-.avatar-ring {
-  border: 3px solid var(--color-accent);
-}
+/* Material indicator colors */
+.indicator-green { background-color: #4CAF50; }
+.indicator-orange { background-color: #FF9800; }
+.indicator-blue { background-color: #2196F3; }
